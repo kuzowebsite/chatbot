@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mind Nexora Calculator</title>
+    <style>
+        /* 1. ҮНДСЭН ТОХИРГОО & ФОНТ */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap');
+
+        :root {
+            --primary: #00d2ff;
+            --secondary: #3a7bd5;
+            --bg-dark: #0f172a;
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text: #ffffff;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top right, #1e3a8a, #0f172a);
+            color: var(--text);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* 2. GLASSMORPHISM КАРТ (Гол загвар) */
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(16px); /* Шилэн эффект */
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 30px;
+            width: 85%;
+            max-width: 400px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        h2 {
+            margin: 0 0 5px 0;
+            font-weight: 600;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        p.subtitle {
+            text-align: center;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 30px;
+        }
+
+        /* 3. INPUT SLIDERS */
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .label-flex {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .value-display {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            margin-top: -8px;
+            box-shadow: 0 0 10px rgba(0, 210, 255, 0.5);
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+        }
+
+        /* 4. ҮР ДҮНГИЙН ХЭСЭГ */
+        .result-box {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .result-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .result-amount {
+            font-size: 32px;
+            font-weight: 700;
+            margin: 5px 0;
+            background: linear-gradient(to right, #00d2ff, #3a7bd5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* 5. ТОВЧ */
+        .btn-apply {
+            width: 100%;
+            padding: 16px;
+            margin-top: 25px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 14px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            box-shadow: 0 4px 15px rgba(58, 123, 213, 0.4);
+        }
+
+        .btn-apply:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>Зээлийн тооцоолуур</h2>
+        <p class="subtitle">Mind Nexora AI Finance</p>
+
+        <div class="input-group">
+            <div class="label-flex">
+                <span>Хэмжээ</span>
+                <span class="value-display" id="amountDisplay">10,000,000 ₮</span>
+            </div>
+            <input type="range" id="amount" min="1000000" max="50000000" step="1000000" value="10000000">
+        </div>
+
+        <div class="input-group">
+            <div class="label-flex">
+                <span>Хугацаа</span>
+                <span class="value-display" id="monthDisplay">12 сар</span>
+            </div>
+            <input type="range" id="months" min="6" max="60" step="6" value="12">
+        </div>
+
+        <div class="result-box">
+            <div class="result-label">Сарын төлбөр (Ойролцоо)</div>
+            <div class="result-amount" id="result">950,000 ₮</div>
+        </div>
+
+        <button class="btn-apply" onclick="closeWebview()">Зээл хүсэх</button>
+    </div>
+
+    <script>
+        // JS: LIVE Calculation
+        const amountSlider = document.getElementById('amount');
+        const monthSlider = document.getElementById('months');
+        const amountDisplay = document.getElementById('amountDisplay');
+        const monthDisplay = document.getElementById('monthDisplay');
+        const resultDisplay = document.getElementById('result');
+
+        function formatMoney(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") + " ₮";
+        }
+
+        function calculate() {
+            const P = parseInt(amountSlider.value); // Үндсэн дүн
+            const N = parseInt(monthSlider.value);  // Сар
+            const R = 1.5 / 100; // Сарын хүү (Жишээ нь 1.5%)
+
+            // Сарын төлбөр = (P * R * (1+R)^N) / ((1+R)^N - 1)
+            const monthlyPayment = (P * R * Math.pow(1 + R, N)) / (Math.pow(1 + R, N) - 1);
+            
+            amountDisplay.innerText = formatMoney(P);
+            monthDisplay.innerText = N + " сар";
+            resultDisplay.innerText = formatMoney(Math.floor(monthlyPayment));
+        }
+
+        // Event Listeners
+        amountSlider.addEventListener('input', calculate);
+        monthSlider.addEventListener('input', calculate);
+
+        // Webview хаах функц (Messenger Extensions SDK хэрэгтэй, гэхдээ энд зүгээр л alert харуулъя)
+        function closeWebview() {
+            // Бодит дээр: MessengerExtensions.requestCloseBrowser(...) ашиглана
+            alert("Таны хүсэлтийг Chatbot руу илгээлээ!"); 
+        }
+
+        // Init
+        calculate();
+    </script>
+</body>
+</html>
