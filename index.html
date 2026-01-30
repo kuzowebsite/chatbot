@@ -3,17 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mind Nexora Calculator</title>
+    <title>Mind Nexora App</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        /* 1. ҮНДСЭН ТОХИРГОО & ФОНТ */
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
 
         :root {
             --primary: #00d2ff;
             --secondary: #3a7bd5;
             --bg-dark: #0f172a;
             --glass: rgba(255, 255, 255, 0.1);
-            --glass-border: rgba(255, 255, 255, 0.2);
+            --glass-strong: rgba(20, 30, 50, 0.7);
             --text: #ffffff;
         }
 
@@ -21,198 +21,302 @@
             margin: 0;
             padding: 0;
             font-family: 'Inter', sans-serif;
-            background: radial-gradient(circle at top right, #1e3a8a, #0f172a);
+            background: radial-gradient(circle at center, #1e3a8a, #0f172a);
             color: var(--text);
-            height: 100vh;
+            overflow: hidden; /* Дэлгэцээс илүү гарахгүй */
+        }
+
+        /* --- ГОЛ БҮТЭЦ: HORIZONTAL SCROLL SNAP --- */
+        .app-container {
             display: flex;
+            overflow-x: auto; /* Хөндлөн гүйлгэнэ */
+            scroll-snap-type: x mandatory; /* Хуудас бүр дээр зогсоно */
+            width: 100vw;
+            height: 100vh;
+            scrollbar-width: none; /* Scrollbar нуух */
+        }
+        
+        .app-container::-webkit-scrollbar { 
+            display: none; 
+        }
+
+        /* --- ХУУДАС БҮР (SECTION) --- */
+        section {
+            flex: 0 0 100vw; /* Дэлгэцийн өргөнийг 100% эзэлнэ */
+            height: 100vh;
+            scroll-snap-align: start; /* Эхлэл дээр наалдана */
+            display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
-            overflow: hidden;
-        }
-
-        /* 2. GLASSMORPHISM КАРТ (Гол загвар) */
-        .card {
-            background: var(--glass);
-            backdrop-filter: blur(16px); /* Шилэн эффект */
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid var(--glass-border);
-            border-radius: 24px;
-            padding: 30px;
-            width: 85%;
-            max-width: 400px;
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-        }
-
-        h2 {
-            margin: 0 0 5px 0;
-            font-weight: 600;
-            text-align: center;
-            letter-spacing: 0.5px;
-        }
-
-        p.subtitle {
-            text-align: center;
-            font-size: 13px;
-            color: rgba(255, 255, 255, 0.6);
-            margin-bottom: 30px;
-        }
-
-        /* 3. INPUT SLIDERS */
-        .input-group {
-            margin-bottom: 25px;
-        }
-
-        .label-flex {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 10px;
-            font-size: 14px;
-            font-weight: 500;
-        }
-
-        .value-display {
-            color: var(--primary);
-            font-weight: 600;
-        }
-
-        input[type=range] {
-            -webkit-appearance: none;
-            width: 100%;
-            background: transparent;
-        }
-
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            height: 20px;
-            width: 20px;
-            border-radius: 50%;
-            background: var(--primary);
-            cursor: pointer;
-            margin-top: -8px;
-            box-shadow: 0 0 10px rgba(0, 210, 255, 0.5);
-        }
-
-        input[type=range]::-webkit-slider-runnable-track {
-            width: 100%;
-            height: 4px;
-            cursor: pointer;
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 2px;
-        }
-
-        /* 4. ҮР ДҮНГИЙН ХЭСЭГ */
-        .result-box {
-            background: rgba(0, 0, 0, 0.2);
-            border-radius: 16px;
             padding: 20px;
-            text-align: center;
-            margin-top: 20px;
+            box-sizing: border-box;
+            position: relative;
         }
 
-        .result-label {
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: rgba(255, 255, 255, 0.5);
-        }
-
-        .result-amount {
+        /* --- 1. HOME PAGE DESIGN --- */
+        .hero-title {
             font-size: 32px;
-            font-weight: 700;
-            margin: 5px 0;
+            font-weight: 800;
             background: linear-gradient(to right, #00d2ff, #3a7bd5);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            text-align: center;
         }
 
-        /* 5. ТОВЧ */
-        .btn-apply {
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 20px;
+            width: 85%;
+            max-width: 350px;
+            margin-bottom: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
             width: 100%;
-            padding: 16px;
-            margin-top: 25px;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            border: none;
-            border-radius: 14px;
-            color: white;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: transform 0.2s;
-            box-shadow: 0 4px 15px rgba(58, 123, 213, 0.4);
+            max-width: 350px;
         }
 
-        .btn-apply:active {
-            transform: scale(0.98);
+        .menu-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            transition: 0.3s;
         }
+        .menu-item:active { transform: scale(0.95); background: rgba(0, 210, 255, 0.1); }
+        .menu-item i { font-size: 24px; color: var(--primary); margin-bottom: 8px; display: block;}
+
+        /* --- 2. CALCULATOR DESIGN --- */
+        .calc-display {
+            font-size: 40px;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 10px 0 30px 0;
+        }
+        
+        .slider-container { width: 100%; margin-bottom: 25px; }
+        .slider-label { display: flex; justify-content: space-between; font-size: 14px; color: #ccc; margin-bottom: 10px;}
+        
+        input[type=range] {
+            -webkit-appearance: none; width: 100%; background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; height: 24px; width: 24px; border-radius: 50%;
+            background: var(--primary); margin-top: -10px; box-shadow: 0 0 15px var(--primary);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%; height: 4px; background: rgba(255,255,255,0.2); border-radius: 2px;
+        }
+
+        /* --- 3. CONTACT DESIGN --- */
+        .contact-row {
+            display: flex;
+            align-items: center;
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            width: 100%;
+        }
+        .contact-icon {
+            width: 40px; height: 40px; background: var(--secondary);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            margin-right: 15px;
+        }
+
+        /* --- BOTTOM INDICATOR (Цэгүүд) --- */
+        .indicators {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 100;
+        }
+        .dot {
+            width: 8px; height: 8px; background: rgba(255,255,255,0.3); border-radius: 50%;
+        }
+        .dot.active { background: var(--primary); width: 20px; border-radius: 10px; transition: 0.3s;}
+
+        /* --- ANIMATIONS --- */
+        .swipe-hint {
+            position: absolute; right: 20px; bottom: 50%; 
+            color: rgba(255,255,255,0.3); animation: float 1.5s infinite;
+        }
+        @keyframes float { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(10px); } }
+
     </style>
 </head>
 <body>
 
-    <div class="card">
-        <h2>Зээлийн тооцоолуур</h2>
-        <p class="subtitle">Mind Nexora AI Finance</p>
-
-        <div class="input-group">
-            <div class="label-flex">
-                <span>Хэмжээ</span>
-                <span class="value-display" id="amountDisplay">10,000,000 ₮</span>
+    <div class="app-container" id="mainContainer">
+        
+        <section id="page1">
+            <h1 class="hero-title">Mind Nexora</h1>
+            <p style="color:#aaa; margin-bottom:30px;">Санхүүгийн ухаалаг туслах</p>
+            
+            <div class="glass-card" style="margin-bottom: 30px;">
+                <h3 style="margin:0;">Сайн байна уу?</h3>
+                <p style="font-size:13px; color:#ccc;">Та дэлгэцээ зүүн тийш гүйлгэж тооцоолуур болон бусад цэсийг хараарай.</p>
             </div>
-            <input type="range" id="amount" min="1000000" max="50000000" step="1000000" value="10000000">
-        </div>
 
-        <div class="input-group">
-            <div class="label-flex">
-                <span>Хугацаа</span>
-                <span class="value-display" id="monthDisplay">12 сар</span>
+            <div class="menu-grid">
+                <div class="menu-item" onclick="scrollToPage(1)">
+                    <i class="fas fa-calculator"></i> Тооцоолуур
+                </div>
+                <div class="menu-item" onclick="scrollToPage(2)">
+                    <i class="fas fa-map-marker-alt"></i> Байршил
+                </div>
+                <div class="menu-item">
+                    <i class="fas fa-robot"></i> AI Chat
+                </div>
+                <div class="menu-item">
+                    <i class="fas fa-percent"></i> Урамшуулал
+                </div>
             </div>
-            <input type="range" id="months" min="6" max="60" step="6" value="12">
-        </div>
 
-        <div class="result-box">
-            <div class="result-label">Сарын төлбөр (Ойролцоо)</div>
-            <div class="result-amount" id="result">950,000 ₮</div>
-        </div>
+            <div class="swipe-hint"><i class="fas fa-chevron-right"></i></div>
+        </section>
 
-        <button class="btn-apply" onclick="closeWebview()">Зээл хүсэх</button>
+        <section id="page2">
+            <h2 style="margin-bottom: 10px;">Зээл тооцох</h2>
+            <div class="glass-card">
+                
+                <div class="slider-container">
+                    <div class="slider-label">
+                        <span>Зээлийн хэмжээ</span>
+                        <span id="amtLabel" style="color:var(--primary)">10,000,000₮</span>
+                    </div>
+                    <input type="range" min="1" max="50" value="10" id="amtRange">
+                </div>
+
+                <div class="slider-container">
+                    <div class="slider-label">
+                        <span>Хугацаа</span>
+                        <span id="mthLabel" style="color:var(--primary)">12 сар</span>
+                    </div>
+                    <input type="range" min="6" max="60" step="6" value="12" id="mthRange">
+                </div>
+
+                <div style="margin-top:20px; border-top:1px solid rgba(255,255,255,0.1); padding-top:10px;">
+                    <span style="font-size:12px; color:#888;">САРЫН ТӨЛБӨР</span>
+                    <div class="calc-display" id="totalPay">950,000₮</div>
+                </div>
+
+                <button style="width:100%; padding:15px; background:var(--primary); border:none; border-radius:10px; font-weight:bold; color:#000;">
+                    Зээлийн хүсэлт илгээх
+                </button>
+            </div>
+        </section>
+
+        <section id="page3">
+            <h2>Холбоо барих</h2>
+            <div class="glass-card" style="text-align:left;">
+                <div class="contact-row">
+                    <div class="contact-icon"><i class="fas fa-map-pin" style="color:white;"></i></div>
+                    <div>
+                        <div style="font-size:12px; color:#aaa;">Хаяг</div>
+                        <div style="font-weight:600;">Central Tower, 5F</div>
+                    </div>
+                </div>
+                
+                <div class="contact-row">
+                    <div class="contact-icon"><i class="fas fa-phone" style="color:white;"></i></div>
+                    <div>
+                        <div style="font-size:12px; color:#aaa;">Утас</div>
+                        <div style="font-weight:600;">7700-1234</div>
+                    </div>
+                </div>
+
+                <div class="contact-row">
+                    <div class="contact-icon"><i class="fas fa-envelope" style="color:white;"></i></div>
+                    <div>
+                        <div style="font-size:12px; color:#aaa;">Имэйл</div>
+                        <div style="font-weight:600;">info@mindnexora.mn</div>
+                    </div>
+                </div>
+            </div>
+            <button onclick="closeApp()" style="margin-top:20px; background:transparent; border:1px solid rgba(255,255,255,0.3); color:white; padding:10px 30px; border-radius:20px;">
+                Хаах
+            </button>
+        </section>
+
+    </div>
+
+    <div class="indicators">
+        <div class="dot active" id="dot0"></div>
+        <div class="dot" id="dot1"></div>
+        <div class="dot" id="dot2"></div>
     </div>
 
     <script>
-        // JS: LIVE Calculation
-        const amountSlider = document.getElementById('amount');
-        const monthSlider = document.getElementById('months');
-        const amountDisplay = document.getElementById('amountDisplay');
-        const monthDisplay = document.getElementById('monthDisplay');
-        const resultDisplay = document.getElementById('result');
+        // --- 1. SLIDER LOGIC (Calculator) ---
+        const amtRange = document.getElementById('amtRange');
+        const mthRange = document.getElementById('mthRange');
+        const amtLabel = document.getElementById('amtLabel');
+        const mthLabel = document.getElementById('mthLabel');
+        const totalPay = document.getElementById('totalPay');
 
         function formatMoney(num) {
-            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") + " ₮";
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "₮";
         }
 
         function calculate() {
-            const P = parseInt(amountSlider.value); // Үндсэн дүн
-            const N = parseInt(monthSlider.value);  // Сар
-            const R = 1.5 / 100; // Сарын хүү (Жишээ нь 1.5%)
+            let amount = amtRange.value * 1000000;
+            let months = mthRange.value;
+            let rate = 1.2 / 100; // 1.2% Interest
 
-            // Сарын төлбөр = (P * R * (1+R)^N) / ((1+R)^N - 1)
-            const monthlyPayment = (P * R * Math.pow(1 + R, N)) / (Math.pow(1 + R, N) - 1);
+            let monthly = (amount * rate * Math.pow(1+rate, months)) / (Math.pow(1+rate, months) - 1);
             
-            amountDisplay.innerText = formatMoney(P);
-            monthDisplay.innerText = N + " сар";
-            resultDisplay.innerText = formatMoney(Math.floor(monthlyPayment));
+            amtLabel.innerText = formatMoney(amount);
+            mthLabel.innerText = months + " сар";
+            totalPay.innerText = formatMoney(Math.floor(monthly));
         }
 
-        // Event Listeners
-        amountSlider.addEventListener('input', calculate);
-        monthSlider.addEventListener('input', calculate);
+        amtRange.addEventListener('input', calculate);
+        mthRange.addEventListener('input', calculate);
 
-        // Webview хаах функц (Messenger Extensions SDK хэрэгтэй, гэхдээ энд зүгээр л alert харуулъя)
-        function closeWebview() {
-            // Бодит дээр: MessengerExtensions.requestCloseBrowser(...) ашиглана
-            alert("Таны хүсэлтийг Chatbot руу илгээлээ!"); 
+        // --- 2. SCROLL & DOTS LOGIC ---
+        const container = document.getElementById('mainContainer');
+        const dots = [document.getElementById('dot0'), document.getElementById('dot1'), document.getElementById('dot2')];
+
+        container.addEventListener('scroll', () => {
+            let scrollPos = container.scrollLeft;
+            let width = window.innerWidth;
+            let pageIndex = Math.round(scrollPos / width);
+
+            dots.forEach(dot => dot.classList.remove('active'));
+            if(dots[pageIndex]) dots[pageIndex].classList.add('active');
+        });
+
+        // Цэс дээр дарахад тухайн хуудас руу гүйлгэх
+        function scrollToPage(index) {
+            let width = window.innerWidth;
+            container.scrollTo({
+                left: width * index,
+                behavior: 'smooth'
+            });
         }
 
-        // Init
-        calculate();
+        function closeApp() {
+             // Messenger хаах (Бодит орчинд ажиллана)
+             try {
+                MessengerExtensions.requestCloseBrowser(function success() {}, function error(err) {});
+             } catch(e) {
+                 console.log("Not in Messenger");
+             }
+        }
     </script>
 </body>
 </html>
